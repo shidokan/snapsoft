@@ -97,7 +97,7 @@ function ServiceModal({serviceId:sid,onClose}){
 
 function App(){
   const[sel,setSel]=useState(null);
-  return(<><header className="site-head"><div className="wrap site-head-row"><a href="#" className="brand">John Carlo Cueva<span>OT/IT ISOLATION</span></a><nav className="site-nav"><a href="#purdue">Purdue</a><a href="#architecture">Architecture</a><a href="#tradeoffs">Trade-offs</a><a href="#identity">Identity</a><a href="#waves">Waves</a><a href="#aws-tooling">AWS Tooling</a><a href="#deliverables">Deliverables</a></nav></div></header>
+  return(<><header className="site-head"><div className="wrap site-head-row"><a href="#" className="brand">John Carlo Cueva<span>OT/IT ISOLATION</span></a><nav className="site-nav"><a href="#purdue">Purdue</a><a href="#architecture">Architecture</a><a href="#tradeoffs">Trade-offs</a><a href="#identity">Identity</a><a href="#waves">Waves</a><a href="#aws-tooling">AWS Tooling</a><a href="#timeline">Timeline</a><a href="#deliverables">Deliverables</a></nav></div></header>
   <main>
     <section className="hero"><div className="wrap">
       <div className="kicker"><span className="dot"></span>Enterprise · Energy · AWS MAP Lite</div>
@@ -158,7 +158,61 @@ function App(){
       <div className="hint" style={{marginTop:"1rem"}}><strong>Note</strong><span>17-day scope is design only — the deliverable recommends Discovery Service + MGN for the build phase (early 2027). During this assessment, dependency mapping uses stakeholder interviews + existing network traffic logs from Palo Alto/Cradlepoint/OpenSense.</span></div>
     </div></section>
 
-    <section id="deliverables"><div className="wrap"><div className="section-label"><span className="section-num">11</span><h2 className="section-title">Assessment deliverables</h2><span className="section-sub">17 business days</span></div>
+    <section id="timeline"><div className="wrap"><div className="section-label"><span className="section-num">11</span><h2 className="section-title">Engagement timeline</h2><span className="section-sub">17 business days · 5 phases</span></div>
+      <div className="diagram-frame">
+        <div className="diagram-label"><span>EXECUTION SEQUENCE</span><span className="label-title">Discovery feeds design, design feeds planning, planning feeds deliverables</span></div>
+        <svg width="100%" viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg">
+          <defs><marker id="ta" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></marker></defs>
+          {/* Day ruler */}
+          <text className="svg-region-label" x="10" y="16">BUSINESS DAYS</text>
+          {[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map((d,i)=>{const x=60+i*54;return(<g key={i}><rect x={x} y="4" width="48" height="20" rx="3" fill="var(--surface-elevated)" stroke="var(--rule)" strokeWidth="0.5"/><text x={x+24} y="17" textAnchor="middle" dominantBaseline="central" style={{fontFamily:"var(--font-mono)",fontSize:"9px",fill:"var(--ink-faded)",fontWeight:500}}>{d}</text></g>)})}
+
+          {/* Phase 1 */}
+          <rect x="60" y="40" width={5*54-6} height="66" rx="5" fill="var(--it-blue-dim)" stroke="var(--it-blue)" strokeWidth="1"/>
+          <text x="70" y="56" style={{fontFamily:"var(--font-mono)",fontSize:"9px",fill:"var(--it-blue-muted)",fontWeight:600,letterSpacing:"0.08em"}}>PHASE 1 · DISCOVER &amp; CLASSIFY</text>
+          <text className="svg-ts" x="70" y="72" style={{fill:"var(--it-blue-muted)"}}>1. Stakeholder kickoff — ops, security, IT teams</text>
+          <text className="svg-ts" x="70" y="84" style={{fill:"var(--ink-muted)"}}>2. Classify 32 servers (IT/OT/shared) · 3. Map AD dependencies · 4. Map network dependencies · 5. Document current state</text>
+          <text className="svg-ts" x="70" y="96" style={{fill:"var(--ink-faded)"}}>Outputs: server classification matrix, dependency map, AD inventory</text>
+
+          {/* Phase 2 */}
+          <rect x={60+3*54} y="116" width={6*54-6} height="66" rx="5" fill="var(--dmz-amber-dim)" stroke="var(--dmz-amber)" strokeWidth="1"/>
+          <text x={70+3*54} y="132" style={{fontFamily:"var(--font-mono)",fontSize:"9px",fill:"var(--dmz-amber-muted)",fontWeight:600,letterSpacing:"0.08em"}}>PHASE 2 · ARCHITECTURE DESIGN</text>
+          <text className="svg-ts" x={70+3*54} y="148" style={{fill:"var(--dmz-amber-muted)"}}>6. OU + account structure (single vs. multi-account) · 7. Network architecture (VPC, TGW, Firewall, re-IP)</text>
+          <text className="svg-ts" x={70+3*54} y="160" style={{fill:"var(--ink-muted)"}}>8. Identity architecture (OT Managed AD, service accounts, MFA) · 9. Secure access design · 10. DR + backup</text>
+          <text className="svg-ts" x={70+3*54} y="172" style={{fill:"var(--ink-faded)"}}>Outputs: target architecture design, identity migration plan, access design</text>
+
+          {/* Phase 3 */}
+          <rect x={60+7*54} y="192" width={6*54-6} height="66" rx="5" fill="var(--ot-red-dim)" stroke="var(--ot-red)" strokeWidth="1"/>
+          <text x={70+7*54} y="208" style={{fontFamily:"var(--font-mono)",fontSize:"9px",fill:"var(--ot-red-muted)",fontWeight:600,letterSpacing:"0.08em"}}>PHASE 3 · MIGRATION &amp; CUTOVER PLANNING</text>
+          <text className="svg-ts" x={70+7*54} y="224" style={{fill:"var(--ot-red-muted)"}}>11. Group into waves by dependency · 12. Cutover approach per wave (re-IP, DNS, AD steps)</text>
+          <text className="svg-ts" x={70+7*54} y="236" style={{fill:"var(--ink-muted)"}}>13. AD migration sequence · 14. Discovery Service + MGN plan · 15. Rollback procedures</text>
+          <text className="svg-ts" x={70+7*54} y="248" style={{fill:"var(--ink-faded)"}}>Outputs: wave migration plan, cutover/rollback procedures, tooling recommendations</text>
+
+          {/* Phase 4 */}
+          <rect x={60+11*54} y="268" width={4*54-6} height="66" rx="5" fill="rgba(43,163,156,0.15)" stroke="var(--teal-500)" strokeWidth="1"/>
+          <text x={70+11*54} y="284" style={{fontFamily:"var(--font-mono)",fontSize:"9px",fill:"var(--teal-300)",fontWeight:600,letterSpacing:"0.08em"}}>PHASE 4 · COST &amp; TOOLING</text>
+          <text className="svg-ts" x={70+11*54} y="300" style={{fill:"var(--teal-300)"}}>16. AWS cost estimate (on-demand, 1yr RI, 3yr RI)</text>
+          <text className="svg-ts" x={70+11*54} y="312" style={{fill:"var(--ink-muted)"}}>17. Detection tooling comparison · 18. Terraform standards</text>
+          <text className="svg-ts" x={70+11*54} y="324" style={{fill:"var(--ink-faded)"}}>Outputs: cost estimate, tooling comparison, IaC standards</text>
+
+          {/* Phase 5 */}
+          <rect x={60+13*54} y="344" width={4*54-6} height="66" rx="5" fill="rgba(232,123,51,0.15)" stroke="var(--accent-500)" strokeWidth="1"/>
+          <text x={70+13*54} y="360" style={{fontFamily:"var(--font-mono)",fontSize:"9px",fill:"var(--accent-300)",fontWeight:600,letterSpacing:"0.08em"}}>PHASE 5 · DELIVERABLES &amp; HANDOFF</text>
+          <text className="svg-ts" x={70+13*54} y="376" style={{fill:"var(--accent-300)"}}>19. Package 8 deliverables · 20. Client review walkthrough</text>
+          <text className="svg-ts" x={70+13*54} y="388" style={{fill:"var(--ink-muted)"}}>21. Incorporate feedback · 22. Knowledge transfer to build team</text>
+          <text className="svg-ts" x={70+13*54} y="400" style={{fill:"var(--ink-faded)"}}>Outputs: final deliverable package, build-team handoff</text>
+
+          {/* Overlap arrows */}
+          <line x1={60+5*54-6} y1="73" x2={60+5*54+10} y2="140" className="svg-arr" strokeDasharray="3 3" markerEnd="url(#ta)"/>
+          <line x1={60+9*54-6} y1="149" x2={60+9*54+10} y2="216" className="svg-arr" strokeDasharray="3 3" markerEnd="url(#ta)"/>
+          <line x1={60+13*54-6} y1="225" x2={60+13*54+10} y2="292" className="svg-arr" strokeDasharray="3 3" markerEnd="url(#ta)"/>
+          <line x1={60+15*54-6} y1="301" x2={60+15*54+10} y2="368" className="svg-arr" strokeDasharray="3 3" markerEnd="url(#ta)"/>
+        </svg>
+      </div>
+      <div className="hint" style={{marginTop:"1rem"}}><strong>Key</strong><span>Phases overlap intentionally — design starts as discovery findings come in, planning starts as architecture settles. Deliverables are written throughout, not saved for the end. Discovery MUST come first — you can't design isolation until you know what talks to what.</span></div>
+    </div></section>
+
+    <section id="deliverables"><div className="wrap"><div className="section-label"><span className="section-num">12</span><h2 className="section-title">Assessment deliverables</h2><span className="section-sub">17 business days</span></div>
       <table className="fields-table"><thead><tr><th>#</th><th>Deliverable</th><th>Content</th></tr></thead><tbody>{DELIVERABLES.map((d,i)=>(<tr key={i}><td>{d.n}</td><td style={{color:"var(--ink)",fontWeight:600}}>{d.nm}</td><td style={{color:"var(--ink-muted)",fontFamily:"var(--font-body)"}}>{d.d}</td></tr>))}</tbody></table>
     </div></section>
   </main>
