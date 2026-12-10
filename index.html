@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SnapSoft OT/IT Isolation &amp; Migration Assessment — AWS MAP Lite</title>
+<meta name="description" content="Architecture design for Purdue-aligned OT isolation on AWS, identity separation, and wave-based migration planning for a US natural gas operator — a case study by John Carlo Cueva">
+<style>
+:root {
+  --navy: #1B3A5C;
+  --accent: #2E74B5;
+  --dark: #1a1a2e;
+  --gray: #64748b;
+  --light: #f8fafc;
+  --card-bg: #ffffff;
+  --border: #e2e8f0;
+  --ot-red: #dc2626;
+  --ot-red-light: #fef2f2;
+  --dmz-amber: #d97706;
+  --dmz-amber-light: #fffbeb;
+  --it-blue: #2563eb;
+  --it-blue-light: #eff6ff;
+  --cloud-green: #059669;
+  --cloud-green-light: #ecfdf5;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 25px rgba(0,0,0,0.08);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; color: #334155; background: #ffffff; line-height: 1.6; }
+
+/* Header */
+.hero { background: linear-gradient(135deg, var(--navy) 0%, #0f2644 100%); color: white; padding: 3rem 2rem; text-align: center; }
+.hero h1 { font-size: 2rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+.hero .subtitle { font-size: 1.1rem; color: #94a3b8; font-weight: 400; margin-bottom: 1rem; }
+.hero .meta { font-size: 0.85rem; color: #64748b; }
+.hero .meta span { margin: 0 0.75rem; }
+
+/* Navigation */
+.nav { background: #f8fafc; border-bottom: 1px solid var(--border); padding: 0.75rem 2rem; position: sticky; top: 0; z-index: 100; }
+.nav-inner { max-width: 1100px; margin: 0 auto; display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center; }
+.nav a { text-decoration: none; color: var(--gray); font-size: 0.8rem; font-weight: 500; padding: 0.4rem 0.8rem; border-radius: 6px; transition: all 0.2s; }
+.nav a:hover, .nav a.active { background: var(--accent); color: white; }
+
+/* Container */
+.container { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+section { margin-bottom: 3rem; scroll-margin-top: 4rem; }
+h2 { font-size: 1.5rem; font-weight: 700; color: var(--navy); margin-bottom: 1.25rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--accent); }
+h3 { font-size: 1.1rem; font-weight: 600; color: var(--navy); margin: 1.25rem 0 0.75rem; }
+p { margin-bottom: 0.75rem; }
+
+/* Cards */
+.card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 1.5rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+
+/* Purdue Diagram */
+.purdue-diagram { display: flex; flex-direction: column; gap: 0; margin: 1.5rem 0; }
+.purdue-level { display: flex; align-items: stretch; border: 1px solid var(--border); position: relative; }
+.purdue-level:first-child { border-radius: 10px 10px 0 0; }
+.purdue-level:last-child { border-radius: 0 0 10px 10px; }
+.purdue-label { width: 110px; min-width: 110px; padding: 0.75rem; font-weight: 700; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; text-align: center; color: white; }
+.purdue-content { flex: 1; padding: 0.75rem 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.purdue-content .tag { background: rgba(0,0,0,0.06); padding: 0.25rem 0.6rem; border-radius: 4px; font-size: 0.8rem; font-weight: 500; }
+.purdue-content .desc { font-size: 0.85rem; color: var(--gray); }
+.zone-ot { background: var(--ot-red); }
+.zone-ot + .purdue-content { background: var(--ot-red-light); }
+.zone-dmz { background: var(--dmz-amber); }
+.zone-dmz + .purdue-content { background: var(--dmz-amber-light); }
+.zone-it { background: var(--it-blue); }
+.zone-it + .purdue-content { background: var(--it-blue-light); }
+.zone-cloud { background: var(--cloud-green); }
+.zone-cloud + .purdue-content { background: var(--cloud-green-light); }
+
+/* Architecture boxes */
+.arch-diagram { display: flex; flex-direction: column; gap: 0.75rem; margin: 1.5rem 0; }
+.arch-row { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.arch-box { flex: 1; min-width: 200px; padding: 1rem; border-radius: 8px; border-left: 4px solid; }
+.arch-box h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.25rem; }
+.arch-box p { font-size: 0.8rem; margin: 0; color: var(--gray); }
+.arch-box.ot { border-color: var(--ot-red); background: var(--ot-red-light); }
+.arch-box.ot h4 { color: var(--ot-red); }
+.arch-box.dmz { border-color: var(--dmz-amber); background: var(--dmz-amber-light); }
+.arch-box.dmz h4 { color: var(--dmz-amber); }
+.arch-box.it { border-color: var(--it-blue); background: var(--it-blue-light); }
+.arch-box.it h4 { color: var(--it-blue); }
+.arch-box.cloud { border-color: var(--cloud-green); background: var(--cloud-green-light); }
+.arch-box.cloud h4 { color: var(--cloud-green); }
+
+/* Arrow between sections */
+.arrow-down { text-align: center; font-size: 1.5rem; color: var(--gray); margin: 0.25rem 0; }
+
+/* Wave table */
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.85rem; }
+th { background: var(--navy); color: white; padding: 0.6rem 0.75rem; text-align: left; font-weight: 600; }
+td { padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border); }
+tr:nth-child(even) { background: #f8fafc; }
+
+/* Trade-off comparison */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+.compare .option { padding: 1.25rem; border-radius: 10px; border: 2px solid var(--border); }
+.compare .option.recommended { border-color: var(--accent); background: #f0f7ff; }
+.compare .option h4 { font-size: 1rem; margin-bottom: 0.5rem; }
+.compare .option .badge { display: inline-block; background: var(--accent); color: white; font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 10px; margin-left: 0.5rem; }
+.compare ul { list-style: none; padding: 0; }
+.compare li { font-size: 0.85rem; padding: 0.2rem 0; }
+.compare li::before { content: "✓ "; color: var(--cloud-green); font-weight: 700; }
+.compare .con li::before { content: "✗ "; color: var(--ot-red); }
+
+/* Flow steps */
+.flow { display: flex; gap: 0; margin: 1.5rem 0; flex-wrap: wrap; }
+.flow-step { flex: 1; min-width: 120px; text-align: center; padding: 1rem 0.5rem; position: relative; background: var(--light); border: 1px solid var(--border); }
+.flow-step:first-child { border-radius: 8px 0 0 8px; }
+.flow-step:last-child { border-radius: 0 8px 8px 0; }
+.flow-step .num { display: inline-block; width: 28px; height: 28px; line-height: 28px; border-radius: 50%; background: var(--accent); color: white; font-size: 0.75rem; font-weight: 700; margin-bottom: 0.4rem; }
+.flow-step .label { font-size: 0.75rem; font-weight: 600; color: var(--navy); display: block; }
+
+/* Tags */
+.tag-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; }
+.tag-pill { background: #e0e7ff; color: #3730a3; padding: 0.2rem 0.6rem; border-radius: 12px; font-size: 0.75rem; font-weight: 500; }
+
+/* Footer */
+.footer { background: var(--navy); color: #94a3b8; text-align: center; padding: 2rem; font-size: 0.85rem; margin-top: 3rem; }
+.footer a { color: #60a5fa; text-decoration: none; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .hero h1 { font-size: 1.5rem; }
+  .compare { grid-template-columns: 1fr; }
+  .purdue-label { width: 80px; min-width: 80px; font-size: 0.7rem; }
+  .flow { flex-direction: column; }
+  .flow-step { border-radius: 0; }
+  .flow-step:first-child { border-radius: 8px 8px 0 0; }
+  .flow-step:last-child { border-radius: 0 0 8px 8px; }
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>OT/IT Isolation &amp; Migration Assessment</h1>
+  <div class="subtitle">Purdue-Aligned AWS Architecture for a US Natural Gas Operator</div>
+  <div class="meta">
+    <span>John Carlo Cueva</span>
+    <span>•</span>
+    <span>SnapSoft — AWS MAP Lite Assessment</span>
+    <span>•</span>
+    <span>17 Business Days, Design Only</span>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nav-inner">
+    <a href="#problem">The Problem</a>
+    <a href="#purdue">Purdue Model</a>
+    <a href="#architecture">Target Architecture</a>
+    <a href="#tradeoffs">Single vs. Multi-Account</a>
+    <a href="#identity">Identity Migration</a>
+    <a href="#waves">Migration Waves</a>
+    <a href="#lateral">Lateral Movement Prevention</a>
+    <a href="#access">OT Access Design</a>
+    <a href="#detection">Detection &amp; Monitoring</a>
+    <a href="#cost">Cost Estimation</a>
+    <a href="#deliverables">Deliverables</a>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- PROBLEM -->
+<section id="problem">
+  <h2>The Problem</h2>
+  <div class="card">
+    <p>A US natural gas operator with <strong>~47 sites</strong> (offices, well pads, compressor stations, comms towers) plus a recent acquisition adding ~30% more sites. Its OT systems (<strong>Wonderware Galaxy/Historian</strong> and <strong>Cygnet SCADA</strong>) share network paths and a <strong>single Active Directory domain</strong> with IT.</p>
+    <p>A recent audit flagged this as a <strong>segmentation gap</strong>: a ransomware infection or stolen credential on the IT side could spread into OT and stop field operations.</p>
+    <h3>What This Assessment Delivers (No Build)</h3>
+    <div class="flow">
+      <div class="flow-step"><span class="num">1</span><span class="label">Classify 32 servers (IT/OT/shared)</span></div>
+      <div class="flow-step"><span class="num">2</span><span class="label">Map dependencies</span></div>
+      <div class="flow-step"><span class="num">3</span><span class="label">Design isolated OT environment</span></div>
+      <div class="flow-step"><span class="num">4</span><span class="label">Define secure access + DR</span></div>
+      <div class="flow-step"><span class="num">5</span><span class="label">Wave-based migration plan</span></div>
+      <div class="flow-step"><span class="num">6</span><span class="label">Cost estimate + tooling comparison</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- PURDUE MODEL -->
+<section id="purdue">
+  <h2>The Purdue Model — Why OT Isolation Matters</h2>
+  <p>The Purdue Enterprise Reference Architecture (PERA) defines layers that separate physical processes from business IT. The critical boundary is <strong>Level 3.5 — the IT/OT DMZ</strong>. Nothing from L4–L5 should reach L0–L3 without passing through it.</p>
+  <div class="purdue-diagram">
+    <div class="purdue-level">
+      <div class="purdue-label zone-cloud">L5<br>Cloud</div>
+      <div class="purdue-content" style="background: var(--cloud-green-light);">
+        <span class="tag">AWS</span> <span class="tag">SaaS</span> <span class="tag">Internet</span>
+        <span class="desc">— Cloud services, external connectivity</span>
+      </div>
+    </div>
+    <div class="purdue-level">
+      <div class="purdue-label zone-it">L4<br>Enterprise</div>
+      <div class="purdue-content" style="background: var(--it-blue-light);">
+        <span class="tag">Active Directory</span> <span class="tag">Email</span> <span class="tag">ERP</span> <span class="tag">Business Apps</span>
+        <span class="desc">— Corporate IT network</span>
+      </div>
+    </div>
+    <div class="purdue-level">
+      <div class="purdue-label zone-dmz">L3.5<br>IT/OT DMZ</div>
+      <div class="purdue-content" style="background: var(--dmz-amber-light);">
+        <span class="tag">AWS Network Firewall</span> <span class="tag">WorkSpaces / Jump Hosts</span> <span class="tag">Data Diodes</span>
+        <span class="desc">— <strong>THE CRITICAL BOUNDARY</strong> — All IT→OT traffic must pass through here</span>
+      </div>
+    </div>
+    <div class="purdue-level">
+      <div class="purdue-label zone-ot">L3<br>Site Ops</div>
+      <div class="purdue-content" style="background: var(--ot-red-light);">
+        <span class="tag">Wonderware Historian</span> <span class="tag">Cygnet SCADA Servers</span> <span class="tag">Site data aggregation</span>
+        <span class="desc">— The 32 servers likely sit here</span>
+      </div>
+    </div>
+    <div class="purdue-level">
+      <div class="purdue-label zone-ot">L2<br>Control</div>
+      <div class="purdue-content" style="background: var(--ot-red-light);">
+        <span class="tag">PLCs</span> <span class="tag">HMIs</span> <span class="tag">SCADA Clients</span>
+        <span class="desc">— Control systems that operate physical equipment</span>
+      </div>
+    </div>
+    <div class="purdue-level">
+      <div class="purdue-label zone-ot">L1<br>Sensors</div>
+      <div class="purdue-content" style="background: var(--ot-red-light);">
+        <span class="tag">RTUs</span> <span class="tag">Field Instruments</span> <span class="tag">Actuators</span>
+        <span class="desc">— Sensors and actuators at wellpads and compressor stations</span>
+      </div>
+    </div>
+    <div class="purdue-level">
+      <div class="purdue-label zone-ot">L0<br>Process</div>
+      <div class="purdue-content" style="background: var(--ot-red-light);">
+        <span class="tag">Gas Flow</span> <span class="tag">Pressure</span> <span class="tag">Valves</span> <span class="tag">Physical Equipment</span>
+        <span class="desc">— The actual physical process — natural gas operations</span>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="border-left: 4px solid var(--ot-red);">
+    <strong>The Risk Today:</strong> IT (L4) and OT (L2–L3) share the same AD domain and network paths. A compromised IT credential can reach SCADA servers directly — no DMZ, no segmentation. This engagement designs the isolation boundary.
+  </div>
+</section>
+
+<!-- TARGET ARCHITECTURE -->
+<section id="architecture">
+  <h2>Target AWS Architecture — Purdue-Aligned Isolation</h2>
+  <div class="arch-diagram">
+    <div class="arch-row">
+      <div class="arch-box cloud">
+        <h4>AWS Management Account</h4>
+        <p>AWS Organizations · Control Tower · SCPs · CloudTrail org trail · GuardDuty delegated admin</p>
+      </div>
+    </div>
+    <div class="arrow-down">▼</div>
+    <div class="arch-row">
+      <div class="arch-box it">
+        <h4>IT Account (L4–L5)</h4>
+        <p>Existing corporate workloads · IT Active Directory · Business applications · Standard VPC</p>
+      </div>
+      <div class="arch-box dmz">
+        <h4>DMZ Account (L3.5)</h4>
+        <p>AWS Network Firewall (stateful inspection) · Transit Gateway hub · Amazon WorkSpaces for OT access · MFA enforced · All IT↔OT traffic routes here</p>
+      </div>
+      <div class="arch-box ot">
+        <h4>OT Account (L2–L3)</h4>
+        <p>Wonderware · Cygnet SCADA · OT Managed Microsoft AD (separate domain, no trust) · Isolated VPC · No internet egress</p>
+      </div>
+    </div>
+    <div class="arrow-down">▼</div>
+    <div class="arch-row">
+      <div class="arch-box cloud">
+        <h4>Shared Services Account</h4>
+        <p>Centralized logging (S3 · CloudWatch) · Security Hub aggregation · Backup vaults (AWS Backup) · Cost reporting</p>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Isolation Controls (Same Pattern as Bechtel Innovation Sandbox)</h3>
+    <div class="tag-row">
+      <span class="tag-pill">SCP: Block VPC Peering to IT</span>
+      <span class="tag-pill">SCP: Block Transit Gateway to IT</span>
+      <span class="tag-pill">SCP: Block VPN/DX to Corporate</span>
+      <span class="tag-pill">SCP: Restrict Regions</span>
+      <span class="tag-pill">Separate AD Domain</span>
+      <span class="tag-pill">No IAM Trust to IT Accounts</span>
+      <span class="tag-pill">Network Firewall in DMZ</span>
+      <span class="tag-pill">GuardDuty Org-Wide</span>
+    </div>
+  </div>
+</section>
+
+<!-- TRADE-OFFS -->
+<section id="tradeoffs">
+  <h2>Single Account vs. Multi-Account Control Tower</h2>
+  <div class="compare">
+    <div class="option">
+      <h4>Option A: Single OT Account + Separate Managed AD</h4>
+      <ul>
+        <li>Simpler to deploy in 17 days</li>
+        <li>Separate Managed AD gives identity isolation</li>
+        <li>Lower overhead for 32 servers</li>
+      </ul>
+      <h4 style="margin-top: 0.75rem;">Trade-offs</h4>
+      <ul class="con">
+        <li>No SCP boundary — blast radius is the whole account</li>
+        <li>Harder to scale when acquisition sites come online</li>
+        <li>Shared billing makes cost attribution harder</li>
+      </ul>
+    </div>
+    <div class="option recommended">
+      <h4>Option B: Multi-Account under Control Tower <span class="badge">Recommended</span></h4>
+      <ul>
+        <li>SCP enforcement at OU level — strongest isolation</li>
+        <li>Separate billing per account</li>
+        <li>Scales naturally for acquisition sites</li>
+        <li>OU-level guardrails (same as GE 400+ account model)</li>
+      </ul>
+      <h4 style="margin-top: 0.75rem;">Trade-offs</h4>
+      <ul class="con">
+        <li>More infrastructure to design upfront</li>
+        <li>Requires Control Tower setup (but build phase is early 2027)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- IDENTITY -->
+<section id="identity">
+  <h2>Identity Migration — Breaking the Shared AD Domain</h2>
+  <div class="card">
+    <h3>Current State (The Risk)</h3>
+    <p>Single Active Directory domain shared between IT and OT. A stolen IT credential grants access to OT servers, service accounts, and SCADA systems.</p>
+    <h3>Target State</h3>
+    <p>Two separate AD domains — IT AD and OT Managed Microsoft AD on AWS — with <strong>no trust relationship</strong>. OT service accounts exist only in the OT domain.</p>
+  </div>
+  <h3>Migration Approach</h3>
+  <div class="flow">
+    <div class="flow-step"><span class="num">1</span><span class="label">Inventory all service accounts + dependencies</span></div>
+    <div class="flow-step"><span class="num">2</span><span class="label">Create matching accounts in OT AD</span></div>
+    <div class="flow-step"><span class="num">3</span><span class="label">Parallel period (temporary one-way trust)</span></div>
+    <div class="flow-step"><span class="num">4</span><span class="label">Migrate app by app, validate</span></div>
+    <div class="flow-step"><span class="num">5</span><span class="label">Remove trust, decommission old accounts</span></div>
+  </div>
+  <div class="card" style="margin-top: 1rem; border-left: 4px solid var(--dmz-amber);">
+    <strong>Key Risk:</strong> Undocumented service accounts. Discovery tools + stakeholder interviews surface these. Never decommission old accounts until the wave is proven stable.
+  </div>
+</section>
+
+<!-- MIGRATION WAVES -->
+<section id="waves">
+  <h2>Wave-Based Migration Plan</h2>
+  <p>Based on the methodology proven at GE Healthcare (600+ apps, 10K VMs): Application Intake → Discovery &amp; Affinity Mapping → Assessment → Move Group Planning → Migration → Post-Migration Config → Validation → Cutover.</p>
+  <table>
+    <tr><th>Wave</th><th>Scope</th><th>Risk</th><th>Servers</th><th>Key Actions</th></tr>
+    <tr><td><strong>Wave 0</strong></td><td>Sandbox / Test</td><td style="color: var(--cloud-green);">Low</td><td>2–3 non-prod</td><td>Prove isolation, validate AD migration, test WorkSpaces access</td></tr>
+    <tr><td><strong>Wave 1</strong></td><td>Standalone OT servers</td><td style="color: var(--dmz-amber);">Medium</td><td>8–10</td><td>Servers with fewest dependencies migrated first. Validate SCADA connectivity.</td></tr>
+    <tr><td><strong>Wave 2</strong></td><td>Shared / dependent servers</td><td style="color: var(--dmz-amber);">Medium</td><td>10–12</td><td>Servers with IT dependencies — requires parallel AD period. Re-IP, DNS updates.</td></tr>
+    <tr><td><strong>Wave 3</strong></td><td>Critical SCADA / Historian</td><td style="color: var(--ot-red);">High</td><td>8–10</td><td>Production SCADA servers. Blue-green cutover. Extended validation window. 48–72hr warm standby.</td></tr>
+  </table>
+  <div class="card" style="border-left: 4px solid var(--cloud-green); margin-top: 1rem;">
+    <strong>For 32 servers:</strong> Same methodology as 600+ app migrations, but the blast radius is smaller. Each wave has a documented cutover window, validation checklist, and rollback procedure.
+  </div>
+</section>
+
+<!-- LATERAL MOVEMENT -->
+<section id="lateral">
+  <h2>Stopping Lateral Movement — IT to OT</h2>
+  <div class="card-grid">
+    <div class="card">
+      <h3>🔒 Network Layer</h3>
+      <ul style="list-style: none; padding: 0;">
+        <li style="padding: 0.2rem 0;">• SCPs block VPC peering, TGW, VPN, DX from OT accounts</li>
+        <li style="padding: 0.2rem 0;">• Network Firewall in DMZ with stateful rules</li>
+        <li style="padding: 0.2rem 0;">• Security groups: OT instances allow only DMZ sources</li>
+        <li style="padding: 0.2rem 0;">• No internet egress from OT VPC</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🔑 Identity Layer</h3>
+      <ul style="list-style: none; padding: 0;">
+        <li style="padding: 0.2rem 0;">• Separate AD domain — no shared credentials</li>
+        <li style="padding: 0.2rem 0;">• No IAM role trust between IT and OT accounts</li>
+        <li style="padding: 0.2rem 0;">• MFA enforced on all OT access</li>
+        <li style="padding: 0.2rem 0;">• Service accounts scoped to OT domain only</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>🖥️ Access Layer</h3>
+      <ul style="list-style: none; padding: 0;">
+        <li style="padding: 0.2rem 0;">• WorkSpaces in DMZ for privileged OT access</li>
+        <li style="padding: 0.2rem 0;">• No SSH/RDP directly from IT networks</li>
+        <li style="padding: 0.2rem 0;">• Session Manager for auditable access</li>
+        <li style="padding: 0.2rem 0;">• All sessions logged to CloudWatch</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ACCESS DESIGN -->
+<section id="access">
+  <h2>OT Access Design — WorkSpaces vs. Jump Hosts</h2>
+  <div class="compare">
+    <div class="option recommended">
+      <h4>Amazon WorkSpaces <span class="badge">Recommended</span></h4>
+      <ul>
+        <li>Managed service — no OS patching burden</li>
+        <li>Persistent desktop with AD-integrated MFA</li>
+        <li>Session logging and audit trail</li>
+        <li>Hourly billing option for cost control</li>
+        <li>Locked-down, governed desktop environment</li>
+      </ul>
+    </div>
+    <div class="option">
+      <h4>EC2 Jump Hosts</h4>
+      <ul>
+        <li>Full OS control for specialized OT tooling</li>
+        <li>Lower per-hour cost at scale</li>
+      </ul>
+      <h4 style="margin-top: 0.75rem;">Trade-offs</h4>
+      <ul class="con">
+        <li>You own patching, hardening, HA</li>
+        <li>Logging requires custom setup</li>
+        <li>MFA integration is manual</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- DETECTION -->
+<section id="detection">
+  <h2>Detection &amp; Monitoring — AWS-Native vs. Third-Party OT Tools</h2>
+  <table>
+    <tr><th>Capability</th><th>AWS-Native</th><th>Third-Party (Claroty, Dragos, Nozomi)</th></tr>
+    <tr><td>Cloud API anomaly detection</td><td style="color: var(--cloud-green); font-weight: 600;">✓ GuardDuty</td><td>—</td></tr>
+    <tr><td>Compliance posture</td><td style="color: var(--cloud-green); font-weight: 600;">✓ Security Hub</td><td>—</td></tr>
+    <tr><td>Network traffic inspection</td><td style="color: var(--cloud-green); font-weight: 600;">✓ VPC Traffic Mirroring + Network Firewall logs</td><td>✓ Deep packet inspection</td></tr>
+    <tr><td>OT protocol parsing (Modbus, OPC-UA, DNP3)</td><td style="color: var(--ot-red);">✗ Not supported</td><td style="color: var(--cloud-green); font-weight: 600;">✓ Core capability</td></tr>
+    <tr><td>SCADA behavior baselining</td><td style="color: var(--ot-red);">✗ Not supported</td><td style="color: var(--cloud-green); font-weight: 600;">✓ Understands normal OT patterns</td></tr>
+    <tr><td>Asset inventory (OT devices)</td><td style="color: var(--ot-red);">✗ Limited</td><td style="color: var(--cloud-green); font-weight: 600;">✓ Auto-discovers OT assets</td></tr>
+    <tr><td>Cost</td><td>Included / low marginal</td><td>Significant license cost</td></tr>
+  </table>
+  <div class="card" style="margin-top: 1rem;">
+    <strong>Recommendation:</strong> AWS-native for the cloud boundary (GuardDuty, Security Hub, Traffic Mirroring) + a third-party OT tool for protocol-aware detection inside the OT network. Present both options with cost comparison as a deliverable.
+  </div>
+</section>
+
+<!-- COST -->
+<section id="cost">
+  <h2>Cost Estimation Approach</h2>
+  <div class="card-grid">
+    <div class="card">
+      <h3>Compute</h3>
+      <p>Map 32 servers → EC2 families by vCPU/memory/storage. Present on-demand, 1yr RI, and 3yr RI tiers.</p>
+    </div>
+    <div class="card">
+      <h3>Identity &amp; Access</h3>
+      <p>AWS Managed Microsoft AD (hourly). WorkSpaces (monthly or hourly billing). IAM Identity Center (free).</p>
+    </div>
+    <div class="card">
+      <h3>Networking</h3>
+      <p>Transit Gateway (attachments + data transfer). Network Firewall (hourly + GB processed). Direct Connect if needed.</p>
+    </div>
+    <div class="card">
+      <h3>Security &amp; Monitoring</h3>
+      <p>GuardDuty (per account). Security Hub. CloudWatch. VPC Flow Logs. Third-party OT tool licensing (quoted separately).</p>
+    </div>
+  </div>
+</section>
+
+<!-- DELIVERABLES -->
+<section id="deliverables">
+  <h2>Assessment Deliverables (17 Business Days)</h2>
+  <table>
+    <tr><th>#</th><th>Deliverable</th><th>Content</th></tr>
+    <tr><td>1</td><td><strong>Server Classification Matrix</strong></td><td>32 servers classified as IT, OT, or shared with dependency map</td></tr>
+    <tr><td>2</td><td><strong>Target Architecture Design</strong></td><td>Purdue-aligned AWS architecture with two options (single vs. multi-account)</td></tr>
+    <tr><td>3</td><td><strong>Identity Migration Plan</strong></td><td>AD separation design, service account migration, parallel-run approach</td></tr>
+    <tr><td>4</td><td><strong>Wave-Based Migration &amp; Cutover Plan</strong></td><td>Dependency-grouped waves with cutover windows and rollback procedures</td></tr>
+    <tr><td>5</td><td><strong>Secure Access Design</strong></td><td>WorkSpaces vs. jump hosts recommendation, DR and backup plan</td></tr>
+    <tr><td>6</td><td><strong>AWS Cost Estimate</strong></td><td>Target environment pricing (on-demand, RI options) + third-party tool comparison</td></tr>
+    <tr><td>7</td><td><strong>Detection &amp; Monitoring Comparison</strong></td><td>AWS-native vs. Claroty/Dragos/Nozomi/Darktrace with trade-offs</td></tr>
+    <tr><td>8</td><td><strong>Terraform Standards</strong></td><td>IaC recommendations for the build phase (early 2027)</td></tr>
+  </table>
+</section>
+
+</div>
+
+<div class="footer">
+  <p><strong>John Carlo Cueva</strong> — Principal AWS/Azure/AI Architect</p>
+  <p><a href="https://shidokan.github.io/GE-AWS-LZA/">GE Healthcare LZA Case Study</a> · <a href="https://shidokan.github.io/bechtel/">Bechtel Innovation Sandbox</a> · <a href="https://shidokan.github.io/findocs-rag/">FinDocs RAG Platform</a></p>
+</div>
+
+<script>
+// Sticky nav active state
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 100) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+</script>
+</body>
+</html>
