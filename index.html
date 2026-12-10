@@ -97,7 +97,7 @@ function ServiceModal({serviceId:sid,onClose}){
 
 function App(){
   const[sel,setSel]=useState(null);
-  return(<><header className="site-head"><div className="wrap site-head-row"><a href="#" className="brand">John Carlo Cueva<span>OT/IT ISOLATION</span></a><nav className="site-nav"><a href="#purdue">Purdue</a><a href="#architecture">Architecture</a><a href="#tradeoffs">Trade-offs</a><a href="#identity">Identity</a><a href="#waves">Waves</a><a href="#deliverables">Deliverables</a></nav></div></header>
+  return(<><header className="site-head"><div className="wrap site-head-row"><a href="#" className="brand">John Carlo Cueva<span>OT/IT ISOLATION</span></a><nav className="site-nav"><a href="#purdue">Purdue</a><a href="#architecture">Architecture</a><a href="#tradeoffs">Trade-offs</a><a href="#identity">Identity</a><a href="#waves">Waves</a><a href="#aws-tooling">AWS Tooling</a><a href="#deliverables">Deliverables</a></nav></div></header>
   <main>
     <section className="hero"><div className="wrap">
       <div className="kicker"><span className="dot"></span>Enterprise · Energy · AWS MAP Lite</div>
@@ -153,7 +153,12 @@ function App(){
       </tbody></table>
     </div></section>
 
-    <section id="deliverables"><div className="wrap"><div className="section-label"><span className="section-num">10</span><h2 className="section-title">Assessment deliverables</h2><span className="section-sub">17 business days</span></div>
+    <section id="aws-tooling"><div className="wrap"><div className="section-label"><span className="section-num">10</span><h2 className="section-title">AWS migration tooling</h2><span className="section-sub">discovery through execution</span></div>
+      <div className="cards-grid"><div className="info-card border-blue"><h4>Discovery &amp; Dependencies</h4><ul><li><strong style={{color:"var(--accent-300)"}}>Application Discovery Service</strong> — agent-based captures process-level TCP connections for dependency mapping</li><li><strong style={{color:"var(--accent-300)"}}>Migration Hub</strong> — aggregates discovery data, groups servers into applications, tracks wave progress</li><li>For 32 servers: supplement with stakeholder interviews + existing firewall logs (Palo Alto/Cradlepoint)</li></ul></div><div className="info-card border-amber"><h4>Migration Execution</h4><ul><li><strong style={{color:"var(--accent-300)"}}>Application Migration Service (MGN)</strong> — continuous block-level replication, non-disruptive testing, cutover with re-IP support</li><li><strong style={{color:"var(--accent-300)"}}>Migration Hub Orchestrator</strong> — templates for common patterns, multi-step cutover workflows</li><li>MGN handles lift-and-shift with re-IP during cutover — critical for OT network separation</li></ul></div><div className="info-card border-red"><h4>OT Environment Services</h4><ul><li><strong style={{color:"var(--accent-300)"}}>Managed Microsoft AD</strong> — separate OT domain, no trust to IT</li><li><strong style={{color:"var(--accent-300)"}}>Network Firewall</strong> — stateful DMZ inspection (Suricata-compatible)</li><li><strong style={{color:"var(--accent-300)"}}>Transit Gateway</strong> — route IT↔OT through DMZ only</li><li><strong style={{color:"var(--accent-300)"}}>WorkSpaces</strong> — privileged OT access with MFA</li><li><strong style={{color:"var(--accent-300)"}}>AWS Backup</strong> — cross-account DR vaults</li></ul></div></div>
+      <div className="hint" style={{marginTop:"1rem"}}><strong>Note</strong><span>17-day scope is design only — the deliverable recommends Discovery Service + MGN for the build phase (early 2027). During this assessment, dependency mapping uses stakeholder interviews + existing network traffic logs from Palo Alto/Cradlepoint/OpenSense.</span></div>
+    </div></section>
+
+    <section id="deliverables"><div className="wrap"><div className="section-label"><span className="section-num">11</span><h2 className="section-title">Assessment deliverables</h2><span className="section-sub">17 business days</span></div>
       <table className="fields-table"><thead><tr><th>#</th><th>Deliverable</th><th>Content</th></tr></thead><tbody>{DELIVERABLES.map((d,i)=>(<tr key={i}><td>{d.n}</td><td style={{color:"var(--ink)",fontWeight:600}}>{d.nm}</td><td style={{color:"var(--ink-muted)",fontFamily:"var(--font-body)"}}>{d.d}</td></tr>))}</tbody></table>
     </div></section>
   </main>
